@@ -5,6 +5,138 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NovaTech - Mesa de Incidencias</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .heading-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ticket-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+    .ticket-stat {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 15px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-top: 3px solid #0284c7;
+      box-shadow: 0 6px 16px -12px rgba(15, 23, 42, 0.25);
+    }
+    .ticket-stat.ticket-open { border-top-color: #f59e0b; }
+    .ticket-stat.ticket-progress { border-top-color: #2563eb; }
+    .ticket-stat.ticket-closed { border-top-color: #10b981; }
+    .ticket-stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .ticket-stat strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    .ticket-stat small {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .ticket-filters {
+      display: grid;
+      grid-template-columns: 220px 210px 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ticket-filters select,
+    .ticket-filters input {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 13.5px;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ticket-filters select:focus,
+    .ticket-filters input:focus {
+      outline: none;
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+    }
+
+    .tipo-badge, .estado-badge, [class^="prioridad-"] {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .tipo-inc { background: #fee2e2; color: #b91c1c; }
+    .tipo-sol { background: #dbeafe; color: #1d4ed8; }
+
+    .prioridad-crítica { background: #dc2626; color: #ffffff; }
+    .prioridad-alta { background: #ffedd5; color: #c2410c; }
+    .prioridad-media { background: #fef3c7; color: #b45309; }
+    .prioridad-baja { background: #e2e8f0; color: #475569; }
+
+    .estado-abierta { background: #fef3c7; color: #b45309; text-transform: uppercase; }
+    .estado-en_proceso { background: #dbeafe; color: #1d4ed8; text-transform: uppercase; }
+    .estado-cerrada { background: #dcfce7; color: #15803d; text-transform: uppercase; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .detail-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .detail-box small { display: block; font-size: 11px; color: #64748b; margin-bottom: 3px; }
+    .detail-box strong { font-size: 13.5px; color: #0f172a; }
+    .detail-desc {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #334155;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 960px) {
+      .ticket-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ticket-filters { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .ticket-stats { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 <div class="app-shell">
@@ -164,7 +296,45 @@
 
 <div id="toastContainer" class="toast-container"></div>
 
-<script src="script.js?v=2"></script>
+<!-- Modal Detalle y Cambio de Estado -->
+<div id="modalDetalleTicket" class="modal-overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detalleCodigoTitulo">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow" id="detalleTipoEyebrow">DETALLE DEL TICKET</p>
+        <h2 id="detalleCodigoTitulo">INC-0001</h2>
+      </div>
+      <button type="button" class="modal-close" onclick="cerrarModalDetalleTicket()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-form">
+      <h3 id="detalleTituloTexto" style="margin:0;font-size:16px;color:#0f172a;"></h3>
+      <div class="detail-grid">
+        <div class="detail-box"><small>Prioridad</small><strong id="detallePrioridad">-</strong></div>
+        <div class="detail-box"><small>Asignado a</small><strong id="detalleAsignado">-</strong></div>
+        <div class="detail-box"><small>Fecha de registro</small><strong id="detalleFecha">-</strong></div>
+        <div class="detail-box"><small>Estado actual</small>
+          <select id="detalleEstadoSelect" style="margin-top:4px;width:100%;height:34px;border-radius:8px;border:1px solid #cbd5e1;padding:0 8px;font-weight:600;">
+            <option value="abierta">Abierta</option>
+            <option value="en_proceso">En proceso</option>
+            <option value="cerrada">Cerrada</option>
+          </select>
+        </div>
+      </div>
+      <small style="font-weight:600;color:#475569;display:block;margin-bottom:5px;">Descripción</small>
+      <div id="detalleDescripcion" class="detail-desc"></div>
+      <div id="detallePasosWrap" hidden>
+        <small style="font-weight:600;color:#475569;display:block;margin-bottom:5px;">Pasos de reproducción</small>
+        <div id="detallePasos" class="detail-desc"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" type="button" onclick="cerrarModalDetalleTicket()">Cerrar</button>
+        <button class="btn-actualizar" type="button" onclick="guardarEstadoTicketDetalle()">Guardar estado</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js?v=5"></script>
 <script>
 // ============================================================
 // MESA DE INCIDENCIAS - LÓGICA
@@ -347,23 +517,53 @@ document.getElementById('formTicket')?.addEventListener('submit', function(e) {
     mostrarToast(`✅ Ticket ${codigo} creado exitosamente`);
 });
 
-// Ver detalle de ticket
+let ticketDetalleId = null;
+
+// Ver detalle de ticket en modal moderno
 function verDetalleTicket(id) {
     const ticket = tickets.find(t => t.id === id);
     if (!ticket) return;
-    
-    const detalle = `
-Ticket: ${ticket.codigo}
-Tipo: ${ticket.tipo === 'INC' ? 'INC- (Incidencia de Error)' : 'SOL- (Solicitud de Mejora)'}
-Título: ${ticket.titulo}
-Descripción: ${ticket.descripcion}
-${ticket.pasos ? 'Pasos de Reproducción: ' + ticket.pasos : ''}
-Prioridad: ${ticket.prioridad}
-Estado: ${ticket.estado.replace('_', ' ')}
-Asignado a: ${ticket.asignado}
-Fecha: ${ticket.fecha}
-    `;
-    alert(detalle);
+    ticketDetalleId = id;
+
+    document.getElementById('detalleTipoEyebrow').textContent = ticket.tipo === 'INC' ? 'INCIDENCIA DE ERROR' : 'SOLICITUD DE MEJORA / ACCESO';
+    document.getElementById('detalleCodigoTitulo').textContent = ticket.codigo;
+    document.getElementById('detalleTituloTexto').textContent = ticket.titulo;
+    document.getElementById('detallePrioridad').textContent = ticket.prioridad;
+    document.getElementById('detalleAsignado').textContent = ticket.asignado;
+    document.getElementById('detalleFecha').textContent = ticket.fecha;
+    document.getElementById('detalleEstadoSelect').value = ticket.estado;
+    document.getElementById('detalleDescripcion').textContent = ticket.descripcion;
+
+    const pasosWrap = document.getElementById('detallePasosWrap');
+    if (ticket.pasos) {
+        document.getElementById('detallePasos').textContent = ticket.pasos;
+        pasosWrap.hidden = false;
+    } else {
+        pasosWrap.hidden = true;
+    }
+    document.getElementById('modalDetalleTicket').hidden = false;
+}
+
+function cerrarModalDetalleTicket() {
+    document.getElementById('modalDetalleTicket').hidden = true;
+    ticketDetalleId = null;
+}
+
+function guardarEstadoTicketDetalle() {
+    if (!ticketDetalleId) return;
+    const nuevoEstado = document.getElementById('detalleEstadoSelect').value;
+    tickets = tickets.map(t => t.id === ticketDetalleId ? { ...t, estado: nuevoEstado } : t);
+    guardarTicketsEnStorage();
+    renderizarTickets();
+    cerrarModalDetalleTicket();
+    mostrarToast('✅ Estado del ticket actualizado');
+}
+
+function cargarTickets() {
+    const guardados = cargarTicketsDesdeStorage();
+    if (guardados.length) tickets = guardados;
+    renderizarTickets();
+    mostrarToast('🔄 Lista de tickets actualizada');
 }
 
 // Mostrar toast
