@@ -8,27 +8,53 @@
 </head>
 <body class="login-page">
 <main class="login-shell">
+  <section class="login-showcase" aria-label="Sistema de inventario NovaTech">
+    <div class="showcase-top">
+      <div class="showcase-mark">N</div>
+      <span>NOVATECH <small>INVENTORY SYSTEM</small></span>
+    </div>
+    <div class="showcase-copy">
+      <span class="showcase-tag"><i></i> CONTROL INTELIGENTE</span>
+      <h2>Tu inventario,<br><em>bajo control.</em></h2>
+      <p>Administra productos, supervisa existencias y mantén cada movimiento organizado desde un solo lugar.</p>
+    </div>
+    <div class="inventory-visual" aria-hidden="true">
+      <div class="visual-glow"></div>
+      <div class="visual-card visual-card-back"><span>STOCK</span><strong>24/7</strong><small>MONITOREO</small></div>
+      <div class="warehouse">
+        <div class="warehouse-roof"></div>
+        <div class="warehouse-body">
+          <div class="shelf shelf-one"><b></b><b></b><b></b></div>
+          <div class="shelf shelf-two"><b></b><b></b><b></b></div>
+          <div class="warehouse-door"></div>
+        </div>
+      </div>
+      <div class="visual-card visual-card-front"><span class="visual-check">✓</span><div><strong>Inventario organizado</strong><small>Todo en un solo sistema</small></div></div>
+      <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+    </div>
+    <div class="showcase-bottom"><span>GESTIÓN · CONTROL · EFICIENCIA</span><span>v2.1.0</span></div>
+  </section>
+
   <section class="login-card">
     <div class="login-brand">
       <div class="brand-icon">N</div>
       <div><strong>NovaTech</strong><span>Portal de gestión</span></div>
     </div>
     <div class="login-heading">
-      <span class="eyebrow">ÁREA RESTRINGIDA</span>
-      <h1>Acceso administrativo</h1>
-      <p>Ingresa tus credenciales para acceder al panel de gestión.</p>
+      <span class="eyebrow">BIENVENIDO DE NUEVO</span>
+      <h1>Inicia sesión</h1>
+      <p>Ingresa tus credenciales para continuar al panel de inventario.</p>
     </div>
     <form id="loginForm" class="login-form">
       <label for="username">Usuario</label>
-      <div class="input-wrap"><span>👤</span><input id="username" name="username" type="text" autocomplete="username" placeholder="Ingresa tu usuario" required></div>
+      <div class="input-wrap"><span class="field-icon">⌁</span><input id="username" name="username" type="text" autocomplete="username" placeholder="Ingresa tu usuario" required></div>
       <label for="password">Contraseña</label>
-      <div class="input-wrap"><span>🔒</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required><button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar contraseña">👁️</button></div>
-      <button class="login-button" type="submit">Iniciar sesión <span>→</span></button>
+      <div class="input-wrap"><span class="field-icon">▣</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required><button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar contraseña">👁️</button></div>
+      <button class="login-button" type="submit">Acceder al sistema <span>→</span></button>
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
-    <div class="login-footer"><span class="dot"></span> Sistema protegido · NovaTech S.A.C.</div>
+    <div class="login-footer"><span class="dot"></span> Conexión segura · NovaTech S.A.C.</div>
   </section>
 </main>
 <script src="script.js"></script>
 </body>
-</html>
