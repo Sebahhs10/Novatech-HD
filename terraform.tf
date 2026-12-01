@@ -90,12 +90,12 @@ resource "aws_instance" "novatech_server" {
     # Agregar usuario ec2-user al grupo docker
     usermod -a -G docker ec2-user
     
-    # Clonar repositorio
+    # Clonar repositorio de NovaTech HD
     cd /home/ec2-user
-    git clone https://github.com/WhariCDH/novatech-devops.git
+    git clone https://github.com/Sebahhs10/Novatech-HD.git
     
     # Construir imagen Docker
-    cd novatech-devops
+    cd Novatech-HD
     docker build -t novatech:latest .
     
     # Ejecutar contenedor

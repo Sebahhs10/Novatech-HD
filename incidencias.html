@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaTech - Mesa de Incidencias</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">N</div>
+      <div><strong>NovaTech</strong><span>Portal de gestión</span></div>
+    </div>
+    <nav class="nav-menu">
+      <p class="nav-title">MENÚ PRINCIPAL</p>
+      <a class="nav-link" href="index.html"><span>📊</span> Dashboard</a>
+      <a class="nav-link" href="inventario.html"><span>📦</span> Inventario</a>
+      <a class="nav-link" href="pedidos.html"><span>📋</span> Lista de Pedidos</a>
+      <a class="nav-link active" href="incidencias.html"><span>🎫</span> Mesa de Incidencias</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="mini-status">
+        <span class="dot"></span>
+        <div><strong>Sistema operativo</strong><small>Docker + CI/CD</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">MÓDULO</p>
+        <h1>Mesa de Incidencias</h1>
+        <p class="page-description">Registro y seguimiento de incidencias (INC-) y solicitudes (SOL-) de NovaTech S.A.C.</p>
+      </div>
+      <div class="top-actions">
+        <span class="version">v<span id="version">2.1.0</span></span>
+        <span class="env">PRODUCCIÓN</span>
+      </div>
+    </header>
+
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">GESTIÓN DE TICKETS</p>
+          <h2>Nuevo Reporte</h2>
+        </div>
+        <div class="heading-actions">
+          <button onclick="abrirModalTicket()" class="btn-actualizar" type="button">+ Nuevo Ticket</button>
+          <button onclick="cargarTickets()" class="btn-secondary" type="button">🔄 Actualizar</button>
+        </div>
+      </div>
+
+      <div class="ticket-filters">
+        <select id="filtroTipoTicket">
+          <option value="todos">Todos los tipos</option>
+          <option value="INC">INC- (Incidencias de Error)</option>
+          <option value="SOL">SOL- (Solicitudes de Mejora)</option>
+        </select>
+        <select id="filtroEstadoTicket">
+          <option value="todos">Todos los estados</option>
+          <option value="abierta">Abierta</option>
+          <option value="en_proceso">En Proceso</option>
+          <option value="cerrada">Cerrada</option>
+        </select>
+        <input type="search" id="buscadorTicket" placeholder="🔍 Buscar por código, título o descripción...">
+      </div>
+
+      <div class="ticket-stats">
+        <div class="ticket-stat ticket-total"><span class="ticket-stat-icon">📋</span><div><strong id="totalTickets">0</strong><small>Tickets totales</small></div></div>
+        <div class="ticket-stat ticket-open"><span class="ticket-stat-icon">🟡</span><div><strong id="ticketsAbiertos">0</strong><small>Abiertos</small></div></div>
+        <div class="ticket-stat ticket-progress"><span class="ticket-stat-icon">🔵</span><div><strong id="ticketsEnProceso">0</strong><small>En proceso</small></div></div>
+        <div class="ticket-stat ticket-closed"><span class="ticket-stat-icon">✅</span><div><strong id="ticketsCerrados">0</strong><small>Cerrados</small></div></div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>CÓDIGO</th>
+              <th>TIPO</th>
+              <th>TÍTULO</th>
+              <th>PRIORIDAD</th>
+              <th>ESTADO</th>
+              <th>ASIGNADO A</th>
+              <th>FECHA</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-tickets"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="system-info">
+      <div><span class="label">📅 Última actualización</span><strong id="ultimaActualizacion">-</strong></div>
+      <div><span class="label">🔧 Pipeline</span><strong class="text-success" id="estadoPipeline">✅ Exitoso</strong></div>
+      <div><span class="label">🐳 Contenedor</span><strong class="text-success" id="estadoContenedor">✅ Activo</strong></div>
+    </section>
+
+    <footer>© 2026 NovaTech S.A.C. · Mesa de Soporte Técnico</footer>
+  </main>
+</div>
+
+<!-- Modal para Crear/Editar Ticket -->
+<div id="modalTicket" class="modal-overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTicketTitulo">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">CATÁLOGO</p>
+        <h2 id="modalTicketTitulo">Nuevo Ticket</h2>
+      </div>
+      <button type="button" class="modal-close" onclick="cerrarModalTicket()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <form id="formTicket" class="modal-form">
+      <input type="hidden" id="ticketIdOriginal">
+
+      <div class="modal-row">
+        <label>
+          Tipo de Ticket
+          <select id="ticketTipo" required>
+            <option value="">Seleccionar tipo...</option>
+            <option value="INC">INC- (Incidencia de Error)</option>
+            <option value="SOL">SOL- (Solicitud de Mejora/Acceso)</option>
+          </select>
+        </label>
+
+        <label>
+          Prioridad
+          <select id="ticketPrioridad" required>
+            <option value="Baja">Baja</option>
+            <option value="Media">Media</option>
+            <option value="Alta">Alta</option>
+            <option value="Crítica">Crítica</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Título
+        <input id="ticketTitulo" required maxlength="200" placeholder="Ej. Error al generar reporte de inventario">
+      </label>
+
+      <label>
+        Descripción
+        <textarea id="ticketDescripcion" required rows="4" placeholder="Describa detalladamente el problema o solicitud..."></textarea>
+      </label>
+
+      <label>
+        Pasos de Reproducción (solo INC-)
+        <textarea id="ticketPasos" rows="3" placeholder="1. Paso uno, 2. Paso dos, 3. Resultado esperado vs obtenido"></textarea>
+      </label>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" type="button" onclick="cerrarModalTicket()">Cancelar</button>
+        <button class="btn-actualizar" id="guardarTicketBtn" type="submit">Guardar Ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="script.js?v=2"></script>
+<script>
+// ============================================================
+// MESA DE INCIDENCIAS - LÓGICA
+// ============================================================
+
+let tickets = [];
+const CLAVE_TICKETS = 'novatech_tickets_v1';
+
+// Cargar tickets desde localStorage (simulación hasta conectar con backend)
+function cargarTicketsDesdeStorage() {
+    try {
+        const guardado = localStorage.getItem(CLAVE_TICKETS);
+        return guardado ? JSON.parse(guardado) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function guardarTicketsEnStorage() {
+    localStorage.setItem(CLAVE_TICKETS, JSON.stringify(tickets));
+}
+
+// Generar código de ticket (INC-0001 o SOL-0001)
+function generarCodigoTicket(tipo) {
+    const ticketsTipo = tickets.filter(t => t.codigo.startsWith(tipo + '-'));
+    const numero = ticketsTipo.length + 1;
+    return `${tipo}-${numero.toString().padStart(4, '0')}`;
+}
+
+// Inicializar tickets de ejemplo si no hay ninguno
+function inicializarTickets() {
+    if (tickets.length === 0) {
+        tickets = [
+            {
+                id: 'T-001',
+                codigo: 'INC-0001',
+                tipo: 'INC',
+                titulo: 'Error al exportar reporte de inventario a CSV',
+                descripcion: 'El botón de exportación CSV no genera el archivo correctamente.',
+                pasos: '1. Ir a Inventario, 2. Clic en Exportar CSV, 3. No se descarga ningún archivo',
+                prioridad: 'Alta',
+                estado: 'abierta',
+                asignado: 'Daniel G.',
+                fecha: '2026-11-15'
+            },
+            {
+                id: 'T-002',
+                codigo: 'SOL-0001',
+                tipo: 'SOL',
+                titulo: 'Solicitud de acceso al módulo de pedidos',
+                descripcion: 'El usuario nuevo requiere acceso al módulo de gestión de pedidos.',
+                pasos: '',
+                prioridad: 'Media',
+                estado: 'en_proceso',
+                asignado: 'Viviana H.',
+                fecha: '2026-11-16'
+            },
+            {
+                id: 'T-003',
+                codigo: 'INC-0002',
+                tipo: 'INC',
+                titulo: 'Login no valida contraseña correctamente',
+                descripcion: 'Permite acceso con contraseñas incorrectas en algunos casos.',
+                pasos: '1. Ir a Login.html, 2. Ingresar contraseña incorrecta, 3. Accede sin error',
+                prioridad: 'Crítica',
+                estado: 'abierta',
+                asignado: 'Sebastián B.',
+                fecha: '2026-11-17'
+            }
+        ];
+        guardarTicketsEnStorage();
+    }
+}
+
+// Renderizar tabla de tickets
+function renderizarTickets() {
+    const tbody = document.getElementById('tabla-tickets');
+    if (!tbody) return;
+
+    const filtroTipo = document.getElementById('filtroTipoTicket')?.value || 'todos';
+    const filtroEstado = document.getElementById('filtroEstadoTicket')?.value || 'todos';
+    const busqueda = (document.getElementById('buscadorTicket')?.value || '').trim().toLowerCase();
+
+    const filtrados = tickets.filter(t => {
+        const coincideTipo = filtroTipo === 'todos' || t.tipo === filtroTipo;
+        const coincideEstado = filtroEstado === 'todos' || t.estado === filtroEstado;
+        const coincideTexto = `${t.codigo} ${t.titulo} ${t.descripcion}`.toLowerCase().includes(busqueda);
+        return coincideTipo && coincideEstado && coincideTexto;
+    });
+
+    tbody.innerHTML = '';
+    if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#7f8c8d">No se encontraron tickets.</td></tr>';
+        return;
+    }
+
+    filtrados.forEach(t => {
+        const fila = document.createElement('tr');
+        const tipoClase = t.tipo === 'INC' ? 'tipo-inc' : 'tipo-sol';
+        const estadoClase = t.estado === 'abierta' ? 'estado-abierta' : t.estado === 'en_proceso' ? 'estado-en_proceso' : 'estado-cerrada';
+        fila.innerHTML = `
+            <td><strong>${t.codigo}</strong></td>
+            <td><span class="tipo-badge ${tipoClase}">${t.codigo.split('-')[0]}</span></td>
+            <td>${t.titulo}</td>
+            <td><span class="prioridad-${t.prioridad.toLowerCase()}">${t.prioridad}</span></td>
+            <td><span class="estado-badge ${estadoClase}">${t.estado.replace('_', ' ')}</span></td>
+            <td>${t.asignado}</td>
+            <td>${t.fecha}</td>
+            <td class="inventory-actions">
+                <button class="btn-table" onclick="verDetalleTicket('${t.id}')">Ver</button>
+            </td>
+        `;
+        tbody.appendChild(fila);
+    });
+
+    // Actualizar estadísticas
+    document.getElementById('totalTickets').textContent = tickets.length;
+    document.getElementById('ticketsAbiertos').textContent = tickets.filter(t => t.estado === 'abierta').length;
+    document.getElementById('ticketsEnProceso').textContent = tickets.filter(t => t.estado === 'en_proceso').length;
+    document.getElementById('ticketsCerrados').textContent = tickets.filter(t => t.estado === 'cerrada').length;
+
+    document.getElementById('ultimaActualizacion').textContent = new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' });
+}
+
+// Abrir modal para crear nuevo ticket
+function abrirModalTicket() {
+    const modal = document.getElementById('modalTicket');
+    const form = document.getElementById('formTicket');
+    const titulo = document.getElementById('modalTicketTitulo');
+    
+    form.reset();
+    document.getElementById('ticketIdOriginal').value = '';
+    titulo.textContent = 'Nuevo Ticket';
+    document.getElementById('guardarTicketBtn').textContent = 'Guardar Ticket';
+    
+    modal.hidden = false;
+    document.getElementById('ticketTipo').focus();
+}
+
+// Cerrar modal
+function cerrarModalTicket() {
+    document.getElementById('modalTicket').hidden = true;
+}
+
+// Guardar ticket
+document.getElementById('formTicket')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const tipo = document.getElementById('ticketTipo').value;
+    const prioridad = document.getElementById('ticketPrioridad').value;
+    const titulo = document.getElementById('ticketTitulo').value.trim();
+    const descripcion = document.getElementById('ticketDescripcion').value.trim();
+    const pasos = document.getElementById('ticketPasos').value.trim();
+    
+    if (!tipo || !prioridad || !titulo || !descripcion) {
+        mostrarToast('⚠️ Complete todos los campos requeridos.', 'error');
+        return;
+    }
+    
+    const codigo = generarCodigoTicket(tipo);
+    const fecha = new Date().toISOString().split('T')[0];
+    
+    const nuevoTicket = {
+        id: 'T-' + Date.now(),
+        codigo: codigo,
+        tipo: tipo,
+        titulo: titulo,
+        descripcion: descripcion,
+        pasos: pasos,
+        prioridad: prioridad,
+        estado: 'abierta',
+        asignado: 'No asignado',
+        fecha: fecha
+    };
+    
+    tickets.push(nuevoTicket);
+    guardarTicketsEnStorage();
+    renderizarTickets();
+    cerrarModalTicket();
+    mostrarToast(`✅ Ticket ${codigo} creado exitosamente`);
+});
+
+// Ver detalle de ticket
+function verDetalleTicket(id) {
+    const ticket = tickets.find(t => t.id === id);
+    if (!ticket) return;
+    
+    const detalle = `
+Ticket: ${ticket.codigo}
+Tipo: ${ticket.tipo === 'INC' ? 'INC- (Incidencia de Error)' : 'SOL- (Solicitud de Mejora)'}
+Título: ${ticket.titulo}
+Descripción: ${ticket.descripcion}
+${ticket.pasos ? 'Pasos de Reproducción: ' + ticket.pasos : ''}
+Prioridad: ${ticket.prioridad}
+Estado: ${ticket.estado.replace('_', ' ')}
+Asignado a: ${ticket.asignado}
+Fecha: ${ticket.fecha}
+    `;
+    alert(detalle);
+}
+
+// Mostrar toast
+function mostrarToast(mensaje, tipo = 'success') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast ${tipo === 'error' ? 'toast-error' : ''}`;
+    toast.textContent = mensaje;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
+}
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    inicializarTickets();
+    renderizarTickets();
+    
+    // Filtros
+    document.getElementById('filtroTipoTicket')?.addEventListener('change', renderizarTickets);
+    document.getElementById('filtroEstadoTicket')?.addEventListener('change', renderizarTickets);
+    document.getElementById('buscadorTicket')?.addEventListener('input', renderizarTickets);
+    
+    // Gestión de sesión básica
+    const usuarioActivo = localStorage.getItem('usuarioNovaTech');
+    if (!usuarioActivo) {
+        window.location.href = 'Login.html';
+    }
+});
+</script>
+</body>
+</html>

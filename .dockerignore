@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+tests
+scripts
+backend
+*.md
+*.docx
+*.pptx
+*.tf
+.env*
