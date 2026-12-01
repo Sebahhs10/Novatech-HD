@@ -63,6 +63,7 @@ async function cargarDatosDesdeMySQL() {
 
         actualizarEstadisticas();
         actualizarEstadisticasInventario();
+        renderizarDashboardAnalitico();
 
         if (document.getElementById('tabla-pedidos')) {
             inicializarManejoPedidos();
@@ -667,6 +668,203 @@ function actualizarInventario() {
 }
 
 // ============================================
+// DASHBOARD ANALÍTICO, STOCK CRÍTICO Y RECORDATORIOS
+// ============================================
+const CLAVE_RECORDATORIOS = 'novatech_recordatorios_v1';
+
+function renderizarDashboardAnalitico() {
+    if (!document.getElementById('chartEstadosPedidos')) return;
+    renderizarGraficaPedidos();
+    renderizarGraficaCategorias();
+    renderizarStocksCriticos();
+    renderizarRecordatorios();
+}
+
+function renderizarGraficaPedidos() {
+    const svgEl = document.getElementById('chartEstadosPedidos');
+    const legendEl = document.getElementById('leyendaEstadosPedidos');
+    const centerEl = document.getElementById('chartPedidosTotal');
+    if (!svgEl || !legendEl) return;
+
+    const estados = [
+        { key: 'entregado', label: 'Entregados', color: '#10b981' },
+        { key: 'enviado', label: 'Enviados', color: '#0ea5e9' },
+        { key: 'pendiente', label: 'Pendientes', color: '#f59e0b' },
+        { key: 'cancelado', label: 'Cancelados', color: '#ef4444' }
+    ];
+
+    const total = pedidos.length || 1;
+    if (centerEl) centerEl.textContent = pedidos.length;
+
+    const radio = 54;
+    const circunferencia = 2 * Math.PI * radio;
+    let offset = 0;
+
+    svgEl.innerHTML = `<circle cx="70" cy="70" r="${radio}" fill="none" stroke="#e2e8f0" stroke-width="18"></circle>`;
+    legendEl.innerHTML = '';
+
+    estados.forEach(est => {
+        const items = pedidos.filter(p => p.estado === est.key);
+        const count = items.length;
+        const monto = items.reduce((s, p) => s + Number(p.total || 0), 0);
+        const pct = pedidos.length ? Math.round((count / total) * 100) : 0;
+        const segmento = (count / total) * circunferencia;
+
+        if (count > 0) {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', '70');
+            circle.setAttribute('cy', '70');
+            circle.setAttribute('r', String(radio));
+            circle.setAttribute('fill', 'none');
+            circle.setAttribute('stroke', est.color);
+            circle.setAttribute('stroke-width', '18');
+            circle.setAttribute('stroke-dasharray', `${segmento} ${circunferencia - segmento}`);
+            circle.setAttribute('stroke-dashoffset', String(-offset));
+            circle.setAttribute('transform', 'rotate(-90 70 70)');
+            svgEl.appendChild(circle);
+            offset += segmento;
+        }
+
+        legendEl.innerHTML += `
+            <div class="legend-row">
+                <span class="legend-label"><i style="background:${est.color}"></i>${est.label}</span>
+                <span class="legend-val"><strong>${count}</strong> (${pct}%) · S/ ${monto.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+        `;
+    });
+}
+
+function renderizarGraficaCategorias() {
+    const cont = document.getElementById('chartStockCategorias');
+    if (!cont) return;
+    if (!productos.length) {
+        cont.innerHTML = '<p class="empty-msg">Sin datos de inventario.</p>';
+        return;
+    }
+
+    const mapa = {};
+    productos.forEach(p => {
+        const cat = p.categoria || 'Otros';
+        if (!mapa[cat]) mapa[cat] = { unidades: 0, alertas: 0, total: 0 };
+        mapa[cat].unidades += Number(p.stock || 0);
+        mapa[cat].total += 1;
+        if (p.stock === 0 || p.stock < p.stockMinimo) mapa[cat].alertas += 1;
+    });
+
+    const entradas = Object.entries(mapa).sort((a, b) => b[1].unidades - a[1].unidades);
+    const maxUnidades = Math.max(1, ...entradas.map(([, d]) => d.unidades));
+    const colores = ['#0284c7', '#2563eb', '#0d9488', '#7c3aed', '#0891b2', '#4f46e5'];
+
+    cont.innerHTML = entradas.map(([cat, data], idx) => {
+        const ancho = Math.max(4, Math.round((data.unidades / maxUnidades) * 100));
+        const color = colores[idx % colores.length];
+        return `
+            <div class="cat-bar-item">
+                <div class="cat-bar-head">
+                    <span><strong>${escaparHTML(cat)}</strong> <small>(${data.total} prod.)</small></span>
+                    <span><strong>${data.unidades}</strong> uds.${data.alertas ? ` · <em class="cat-alert">${data.alertas} alerta(s)</em>` : ''}</span>
+                </div>
+                <div class="cat-bar-track">
+                    <div class="cat-bar-fill" style="width:${ancho}%; background:${color};"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderizarStocksCriticos() {
+    const cont = document.getElementById('listaStockCritico');
+    const badge = document.getElementById('badgeStockCritico');
+    if (!cont) return;
+
+    const criticos = productos
+        .filter(p => p.stock === 0 || p.stock < p.stockMinimo)
+        .sort((a, b) => (a.stock - b.stock) || ((a.stock / Math.max(1, a.stockMinimo)) - (b.stock / Math.max(1, b.stockMinimo))));
+
+    if (badge) badge.textContent = `${criticos.length} en alerta`;
+
+    if (!criticos.length) {
+        cont.innerHTML = '<div class="empty-ok">✅ Todo el catálogo supera su stock mínimo.</div>';
+        return;
+    }
+
+    cont.innerHTML = criticos.slice(0, 8).map(p => {
+        const agotado = p.stock === 0;
+        const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.stockMinimo)) * 100));
+        return `
+            <div class="critical-item ${agotado ? 'is-agotado' : 'is-bajo'}">
+                <div class="critical-main">
+                    <div class="critical-title">
+                        <span class="critical-badge ${agotado ? 'badge-red' : 'badge-amber'}">${agotado ? 'CRÍTICO · AGOTADO' : 'STOCK BAJO'}</span>
+                        <strong>${escaparHTML(p.nombre)}</strong>
+                    </div>
+                    <small>${escaparHTML(p.sku)} · ${escaparHTML(p.categoria)} · Stock: <strong>${p.stock}</strong> / Mín: ${p.stockMinimo}</small>
+                    <div class="critical-meter"><span style="width:${pct}%"></span></div>
+                </div>
+                <a class="critical-action" href="inventario.html">Reponer →</a>
+            </div>
+        `;
+    }).join('');
+}
+
+function obtenerRecordatorios() {
+    const porDefecto = [
+        { id: 'rem-1', texto: 'Revisar reposición de productos agotados en almacén', prioridad: 'alta', hecho: false },
+        { id: 'rem-2', texto: 'Confirmar despacho de pedidos en estado pendiente', prioridad: 'media', hecho: false },
+        { id: 'rem-3', texto: 'Verificar tickets críticos en Mesa de Incidencias', prioridad: 'normal', hecho: false }
+    ];
+    return cargarLista(CLAVE_RECORDATORIOS, porDefecto);
+}
+
+function guardarRecordatorios(lista) {
+    localStorage.setItem(CLAVE_RECORDATORIOS, JSON.stringify(lista));
+}
+
+function renderizarRecordatorios() {
+    const cont = document.getElementById('listaRecordatorios');
+    if (!cont) return;
+    const lista = obtenerRecordatorios();
+
+    if (!lista.length) {
+        cont.innerHTML = '<p class="empty-msg">No hay recordatorios pendientes.</p>';
+        return;
+    }
+
+    cont.innerHTML = lista.map(r => `
+        <div class="reminder-item ${r.hecho ? 'is-done' : ''}">
+            <label class="reminder-check">
+                <input type="checkbox" ${r.hecho ? 'checked' : ''} onchange="alternarRecordatorio('${escaparHTML(r.id)}')">
+                <span>${escaparHTML(r.texto)}</span>
+            </label>
+            <div class="reminder-meta">
+                <span class="rem-prio prio-${escaparHTML(r.prioridad)}">${escaparHTML(r.prioridad.toUpperCase())}</span>
+                <button type="button" class="rem-del" onclick="eliminarRecordatorio('${escaparHTML(r.id)}')" aria-label="Eliminar recordatorio">✕</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function agregarRecordatorio(texto, prioridad) {
+    const lista = obtenerRecordatorios();
+    lista.unshift({ id: `rem-${Date.now()}`, texto, prioridad: prioridad || 'media', hecho: false });
+    guardarRecordatorios(lista);
+    renderizarRecordatorios();
+    mostrarToast('📌 Recordatorio agregado');
+}
+
+function alternarRecordatorio(id) {
+    const lista = obtenerRecordatorios().map(r => r.id === id ? { ...r, hecho: !r.hecho } : r);
+    guardarRecordatorios(lista);
+    renderizarRecordatorios();
+}
+
+function eliminarRecordatorio(id) {
+    const lista = obtenerRecordatorios().filter(r => r.id !== id);
+    guardarRecordatorios(lista);
+    renderizarRecordatorios();
+}
+
+// ============================================
 // SISTEMA DE SESIONES Y UTILERÍA
 // ============================================
 function mostrarInfoSistema() {
@@ -749,6 +947,19 @@ document.addEventListener('DOMContentLoaded', function() {
     if (document.getElementById('loginForm')) {
         inicializarLogin();
     } else {
+        const formRec = document.getElementById('formRecordatorio');
+        if (formRec) {
+            renderizarRecordatorios();
+            formRec.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const textoEl = document.getElementById('recordatorioTexto');
+                const prioEl = document.getElementById('recordatorioPrioridad');
+                const texto = textoEl?.value.trim();
+                if (!texto) return;
+                agregarRecordatorio(texto, prioEl?.value || 'media');
+                formRec.reset();
+            });
+        }
         cargarDatosDesdeMySQL();
     }
 });

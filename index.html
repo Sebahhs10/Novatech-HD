@@ -3,6 +3,310 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NovaTech - Panel Principal</title><link rel="stylesheet" href="style.css">
+<style>
+  .dashboard-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dash-analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .dash-ops-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  .dash-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.14);
+  }
+  .dash-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .dash-panel-head h2 {
+    margin: 2px 0 0;
+    font-size: 17px;
+    color: #0f172a;
+  }
+  .dash-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .dash-badge.badge-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  /* Gráfica de dona de pedidos */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .donut-box {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+  }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .donut-center strong { font-size: 24px; color: #0f172a; line-height: 1; }
+  .donut-center small { font-size: 11px; color: #64748b; margin-top: 3px; }
+  .donut-legend {
+    flex: 1;
+    min-width: 210px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+  .legend-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #334155;
+    font-weight: 600;
+  }
+  .legend-label i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .legend-val { color: #475569; }
+
+  /* Gráfica de barras por categoría */
+  .cat-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cat-bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .cat-bar-head small { color: #64748b; }
+  .cat-alert { font-style: normal; color: #dc2626; font-weight: 600; }
+  .cat-bar-track {
+    height: 10px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    overflow: hidden;
+  }
+  .cat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.45s ease;
+  }
+
+  /* Stocks críticos */
+  .critical-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .critical-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #f59e0b;
+  }
+  .critical-item.is-agotado {
+    background: #fef2f2;
+    border-color: #fecaca;
+    border-left-color: #ef4444;
+  }
+  .critical-main { flex: 1; min-width: 0; }
+  .critical-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .critical-title strong { font-size: 13px; color: #0f172a; }
+  .critical-main small { display: block; font-size: 11.5px; color: #64748b; }
+  .critical-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+  .badge-red { background: #dc2626; color: #fff; }
+  .badge-amber { background: #fef3c7; color: #b45309; }
+  .critical-meter {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.25);
+    margin-top: 7px;
+    overflow: hidden;
+  }
+  .critical-meter span {
+    display: block;
+    height: 100%;
+    background: #f59e0b;
+    border-radius: 999px;
+  }
+  .critical-item.is-agotado .critical-meter span { background: #ef4444; }
+  .critical-action {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0284c7;
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #bae6fd;
+  }
+  .critical-action:hover { background: #e0f2fe; }
+  .empty-ok {
+    padding: 20px;
+    text-align: center;
+    border-radius: 12px;
+    background: #ecfdf5;
+    color: #047857;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  /* Recordatorios operativos */
+  .reminder-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .reminder-form input {
+    flex: 1;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+  }
+  .reminder-form select {
+    height: 38px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 12.5px;
+    background: #fff;
+  }
+  .reminder-form button {
+    height: 38px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #1d4ed8);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .reminder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 268px;
+    overflow-y: auto;
+  }
+  .reminder-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+  .reminder-item.is-done { opacity: 0.6; }
+  .reminder-item.is-done .reminder-check span { text-decoration: line-through; }
+  .reminder-check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    color: #1e293b;
+    cursor: pointer;
+    flex: 1;
+  }
+  .reminder-check input { accent-color: #0284c7; width: 15px; height: 15px; }
+  .reminder-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .rem-prio {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .prio-alta { background: #fee2e2; color: #b91c1c; }
+  .prio-media { background: #fef3c7; color: #b45309; }
+  .prio-normal { background: #e0f2fe; color: #0369a1; }
+  .rem-del {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+  .rem-del:hover { color: #dc2626; background: #fee2e2; }
+  .empty-msg { color: #64748b; font-size: 13px; text-align: center; padding: 16px; }
+
+  @media (max-width: 1100px) {
+    .dashboard-cards { grid-template-columns: 1fr; }
+    .dash-analytics-grid, .dash-ops-grid { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -18,20 +322,78 @@
   <div class="sidebar-bottom"><div class="mini-status"><span class="dot"></span><div><strong>Sistema operativo</strong><small>Docker + CI/CD</small></div></div></div>
 </aside>
 <main class="main-content">
-<header class="topbar"><div><p class="eyebrow">PORTAL DE GESTIÓN</p><h1>Dashboard</h1><p class="page-description">Resumen general de pedidos e inventario de NovaTech S.A.C.</p></div><div class="top-actions"><span class="version">v<span id="version">1.0.0</span></span><span class="env">PRODUCCIÓN</span></div></header>
+<header class="topbar"><div><p class="eyebrow">PORTAL DE GESTIÓN</p><h1>Dashboard</h1><p class="page-description">Resumen analítico, alertas de stock crítico y recordatorios de NovaTech S.A.C.</p></div><div class="top-actions"><span class="version">v<span id="version">1.0.0</span></span><span class="env">PRODUCCIÓN</span></div></header>
+
 <section class="dashboard-cards">
   <a class="module-card module-inventory" href="inventario.html"><div class="module-icon">📦</div><div class="module-card-content"><span class="module-kicker">MÓDULO</span><h2>Inventario</h2><p>Consulta existencias, stock mínimo y alertas de productos.</p><span class="module-link">Ir a Inventario →</span></div></a>
   <a class="module-card module-orders" href="pedidos.html"><div class="module-icon">📋</div><div class="module-card-content"><span class="module-kicker">MÓDULO</span><h2>Lista de Pedidos</h2><p>Revisa pedidos, clientes, cantidades, totales y estados.</p><span class="module-link">Ver pedidos →</span></div></a>
   <a class="module-card module-incidents" href="incidencias.html"><div class="module-icon">🎫</div><div class="module-card-content"><span class="module-kicker">MÓDULO</span><h2>Mesa de Incidencias</h2><p>Registra y da seguimiento a incidencias (INC-) y solicitudes (SOL-).</p><span class="module-link">Ir a Incidencias →</span></div></a>
 </section>
+
 <section class="stats">
  <div class="stat-card"><div class="stat-icon">📋</div><div><div class="stat-number" id="totalPedidos">0</div><div class="stat-label">Total Pedidos</div></div></div>
  <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-number" id="totalClientes">0</div><div class="stat-label">Clientes Atendidos</div></div></div>
  <div class="stat-card"><div class="stat-icon">💰</div><div><div class="stat-number" id="totalVentas">S/ 0</div><div class="stat-label">Ventas Totales</div></div></div>
  <div class="stat-card"><div class="stat-icon">⚠️</div><div><div class="stat-number" id="alertasInventario">0</div><div class="stat-label">Alertas de Inventario</div></div></div>
 </section>
+
+<!-- Gráficas analíticas en tiempo real -->
+<section class="dash-analytics-grid">
+  <article class="dash-panel">
+    <div class="dash-panel-head">
+      <div><p class="eyebrow">ANALÍTICA DE PEDIDOS</p><h2>Distribución por estado e ingresos</h2></div>
+      <span class="dash-badge">En vivo</span>
+    </div>
+    <div class="donut-wrap">
+      <div class="donut-box">
+        <svg id="chartEstadosPedidos" viewBox="0 0 140 140" width="140" height="140"></svg>
+        <div class="donut-center"><strong id="chartPedidosTotal">0</strong><small>Pedidos</small></div>
+      </div>
+      <div id="leyendaEstadosPedidos" class="donut-legend"></div>
+    </div>
+  </article>
+
+  <article class="dash-panel">
+    <div class="dash-panel-head">
+      <div><p class="eyebrow">ANALÍTICA DE INVENTARIO</p><h2>Stock disponible por categoría</h2></div>
+      <span class="dash-badge">Unidades</span>
+    </div>
+    <div id="chartStockCategorias" class="cat-bars"></div>
+  </article>
+</section>
+
+<!-- Panel operativo: Stocks críticos + Recordatorios -->
+<section class="dash-ops-grid">
+  <article class="dash-panel">
+    <div class="dash-panel-head">
+      <div><p class="eyebrow">MONITOREO DE RIESGO</p><h2>Stocks críticos y agotados</h2></div>
+      <span id="badgeStockCritico" class="dash-badge badge-danger">0 en alerta</span>
+    </div>
+    <div id="listaStockCritico" class="critical-list"></div>
+  </article>
+
+  <article class="dash-panel">
+    <div class="dash-panel-head">
+      <div><p class="eyebrow">AGENDA OPERATIVA</p><h2>Recordatorios</h2></div>
+      <span class="dash-badge">Equipo</span>
+    </div>
+    <form id="formRecordatorio" class="reminder-form">
+      <input id="recordatorioTexto" type="text" maxlength="100" placeholder="Nuevo recordatorio operativo..." required>
+      <select id="recordatorioPrioridad" aria-label="Prioridad">
+        <option value="alta">Alta</option>
+        <option value="media" selected>Media</option>
+        <option value="normal">Normal</option>
+      </select>
+      <button type="submit">+ Agregar</button>
+    </form>
+    <div id="listaRecordatorios" class="reminder-list"></div>
+  </article>
+</section>
+
 <section class="quick-panel"><div class="section-heading"><div><p class="eyebrow">ACCESO RÁPIDO</p><h2>Estado general</h2></div></div><div class="quick-grid"><a href="inventario.html" class="quick-item"><span>📦</span><div><strong id="productosDisponibles">0</strong><small>productos disponibles</small></div></a><a href="inventario.html" class="quick-item warning"><span>⚠️</span><div><strong id="productosStockBajo">0</strong><small>productos con stock bajo</small></div></a><a href="inventario.html" class="quick-item danger"><span>🔴</span><div><strong id="productosAgotados">0</strong><small>productos agotados</small></div></a><a href="pedidos.html" class="quick-item success"><span>✅</span><div><strong id="estadoEntregado">0</strong><small>pedidos entregados</small></div></a></div></section>
 <section class="system-info"><div><span class="label">📅 Última actualización</span><strong id="ultimaActualizacion">-</strong></div><div><span class="label">🔧 Pipeline</span><strong class="text-success" id="estadoPipeline">✅ Exitoso</strong></div><div><span class="label">🐳 Contenedor</span><strong class="text-success" id="estadoContenedor">✅ Activo</strong></div></section>
 <footer>© 2026 NovaTech S.A.C. · Desplegado con Docker + GitHub Actions</footer>
-</main></div><script src="script.js"></script>
+</main></div>
+<div id="toastContainer" class="toast-container"></div>
+<script src="script.js?v=4"></script>
 </body></html>
