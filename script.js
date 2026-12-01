@@ -11,6 +11,10 @@ let eventosInventarioInicializados = false;
 let paginaActualInventario = 1;
 let filasPorPaginaInventario = 10;
 let ordenInventario = { campo: null, direccion: 'asc' };
+let paginaActualPedidos = 1;
+let filasPorPaginaPedidos = 10;
+let ordenPedidos = { campo: null, direccion: 'asc' };
+let datosPedidosActuales = [];
 
 // Historial de movimientos (Temporalmente en LocalStorage hasta crear tabla en MySQL)
 const CLAVE_MOVIMIENTOS = 'novatech_movimientos_v1';
@@ -122,69 +126,165 @@ function inicializarManejoPedidos() {
 
     if (!document.getElementById('buscadorPedidos')) {
         const controlesHTML = `
-            <div class="dt-top" style="margin-bottom: 15px; display: flex; gap: 12px;">
-                <div class="dataTables_filter">
-                    <input type="text" id="buscadorPedidos" placeholder="🔍 Buscar por DNI, Código, Nombre o SKU..." style="width: 320px; padding: 8px; border: 1px solid #007bff; border-radius: 8px;">
+            <div class="dt-top" style="margin-bottom: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                    <div class="dataTables_filter">
+                        <input type="text" id="buscadorPedidos" placeholder="🔍 Buscar por Código, Cliente o Producto..." style="width: 300px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;">
+                    </div>
+                    <div class="dataTables_length">
+                        <select id="filtroEstadoPedidos" style="padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff;">
+                            <option value="todos">Todos los estados</option>
+                            <option value="entregado">Entregado</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="enviado">Enviado</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="dataTables_length">
-                    <select id="filtroEstadoPedidos" style="padding: 8px; border: 1px solid #ced4da; border-radius: 8px;">
-                        <option value="todos">Todos los estados</option>
-                        <option value="entregado">Entregado</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="enviado">Enviado</option>
-                        <option value="cancelado">Cancelado</option>
+                <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#475569;font-weight:500;">
+                    Mostrar
+                    <select id="selectFilasPedidos" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:600;color:#0f172a;">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
                     </select>
-                </div>
+                    por página
+                </label>
             </div>
         `;
         contenedorTabla.insertAdjacentHTML('beforebegin', controlesHTML);
+        document.getElementById('buscadorPedidos').addEventListener('input', filtrarPedidos);
+        document.getElementById('filtroEstadoPedidos').addEventListener('change', filtrarPedidos);
+        document.getElementById('selectFilasPedidos').addEventListener('change', function(e) {
+            filasPorPaginaPedidos = Number(e.target.value) || 10;
+            paginaActualPedidos = 1;
+            renderizarTablaPedidos(datosPedidosActuales);
+        });
     }
 
+    paginaActualPedidos = 1;
     renderizarTablaPedidos(pedidos);
-    document.getElementById('buscadorPedidos').addEventListener('input', filtrarPedidos);
-    document.getElementById('filtroEstadoPedidos').addEventListener('change', filtrarPedidos);
 }
 
 function filtrarPedidos() {
-    const textoBuscado = document.getElementById('buscadorPedidos').value.toLowerCase();
-    const estadoSeleccionado = document.getElementById('filtroEstadoPedidos').value;
+    const textoBuscado = (document.getElementById('buscadorPedidos')?.value || '').toLowerCase();
+    const estadoSeleccionado = document.getElementById('filtroEstadoPedidos')?.value || 'todos';
 
     const pedidosFiltrados = pedidos.filter(pedido => {
-        const coincideTexto = pedido.cliente.toLowerCase().includes(textoBuscado) || 
-                              pedido.codigo.toLowerCase().includes(textoBuscado) || 
+        const coincideTexto = pedido.cliente.toLowerCase().includes(textoBuscado) ||
+                              pedido.codigo.toLowerCase().includes(textoBuscado) ||
                               pedido.producto.toLowerCase().includes(textoBuscado);
         const coincideEstado = (estadoSeleccionado === 'todos') || (pedido.estado === estadoSeleccionado);
         return coincideTexto && coincideEstado;
     });
+    paginaActualPedidos = 1;
     renderizarTablaPedidos(pedidosFiltrados);
+}
+
+function ordenarPedidosPor(campo) {
+    if (ordenPedidos.campo === campo) {
+        ordenPedidos.direccion = ordenPedidos.direccion === 'asc' ? 'desc' : 'asc';
+    } else {
+        ordenPedidos.campo = campo;
+        ordenPedidos.direccion = 'asc';
+    }
+    paginaActualPedidos = 1;
+    document.querySelectorAll('.dt-sortable-ped').forEach(th => {
+        th.classList.remove('sort-asc', 'sort-desc');
+        if (th.dataset.sort === campo) th.classList.add(`sort-${ordenPedidos.direccion}`);
+    });
+    renderizarTablaPedidos(datosPedidosActuales);
+}
+
+function cambiarPaginaPedidos(pagina) {
+    paginaActualPedidos = pagina;
+    renderizarTablaPedidos(datosPedidosActuales);
+}
+
+function renderizarPaginacionPedidos(totalItems, totalPaginas, inicio, fin) {
+    const infoEl = document.getElementById('dtInfoPedidos');
+    const controlsEl = document.getElementById('dtPaginacionPedidos');
+    if (infoEl) {
+        infoEl.textContent = totalItems
+            ? `Mostrando ${inicio + 1}–${fin} de ${totalItems} pedidos`
+            : 'Mostrando 0 de 0 pedidos';
+    }
+    if (!controlsEl) return;
+    if (totalPaginas <= 1) {
+        controlsEl.innerHTML = totalItems ? '<button type="button" class="dt-page-btn active" disabled>1</button>' : '';
+        return;
+    }
+
+    const paginas = [];
+    for (let i = 1; i <= totalPaginas; i++) {
+        if (i === 1 || i === totalPaginas || Math.abs(i - paginaActualPedidos) <= 1) {
+            paginas.push(i);
+        } else if (paginas[paginas.length - 1] !== '...') {
+            paginas.push('...');
+        }
+    }
+
+    let html = `<button type="button" class="dt-page-btn dt-arrow" ${paginaActualPedidos === 1 ? 'disabled' : ''} onclick="cambiarPaginaPedidos(${paginaActualPedidos - 1})" aria-label="Página anterior">‹</button>`;
+    paginas.forEach(p => {
+        if (p === '...') {
+            html += '<span class="dt-ellipsis">…</span>';
+        } else {
+            html += `<button type="button" class="dt-page-btn ${p === paginaActualPedidos ? 'active' : ''}" onclick="cambiarPaginaPedidos(${p})">${p}</button>`;
+        }
+    });
+    html += `<button type="button" class="dt-page-btn dt-arrow" ${paginaActualPedidos === totalPaginas ? 'disabled' : ''} onclick="cambiarPaginaPedidos(${paginaActualPedidos + 1})" aria-label="Página siguiente">›</button>`;
+    controlsEl.innerHTML = html;
 }
 
 function renderizarTablaPedidos(datos) {
     const tbody = document.getElementById('tabla-pedidos');
     if (!tbody) return;
-    tbody.innerHTML = '';
 
-    if (datos.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 20px; color: #7f8c8d;">No se encontraron pedidos.</td></tr>`;
+    datosPedidosActuales = [...datos];
+    if (ordenPedidos.campo) {
+        const dir = ordenPedidos.direccion === 'asc' ? 1 : -1;
+        datosPedidosActuales.sort((a, b) => {
+            const valA = a[ordenPedidos.campo];
+            const valB = b[ordenPedidos.campo];
+            if (['cantidad', 'precio', 'total'].includes(ordenPedidos.campo)) {
+                return (Number(valA || 0) - Number(valB || 0)) * dir;
+            }
+            return String(valA || '').localeCompare(String(valB || ''), 'es', { sensitivity: 'base' }) * dir;
+        });
+    }
+
+    const totalItems = datosPedidosActuales.length;
+    const totalPaginas = Math.max(1, Math.ceil(totalItems / filasPorPaginaPedidos));
+    if (paginaActualPedidos > totalPaginas) paginaActualPedidos = totalPaginas;
+
+    const inicio = (paginaActualPedidos - 1) * filasPorPaginaPedidos;
+    const fin = Math.min(inicio + filasPorPaginaPedidos, totalItems);
+    const paginaDatos = datosPedidosActuales.slice(inicio, fin);
+
+    renderizarPaginacionPedidos(totalItems, totalPaginas, inicio, fin);
+
+    tbody.innerHTML = '';
+    if (paginaDatos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: #64748b;">No se encontraron pedidos.</td></tr>`;
         return;
     }
 
-    datos.forEach(pedido => {
+    paginaDatos.forEach(pedido => {
         const fila = document.createElement('tr');
         const estadoClass = { 'entregado': 'estado-entregado', 'pendiente': 'estado-pendiente', 'enviado': 'estado-enviado', 'cancelado': 'estado-cancelado' }[pedido.estado] || '';
         fila.innerHTML = `
-            <td><strong>${pedido.codigo}</strong></td>
+            <td><strong>${escaparHTML(pedido.codigo)}</strong></td>
             <td>
                 <div class="cliente-cell" style="display: flex; align-items: center; gap: 10px;">
-                    <div class="cliente-avatar" style="width: 30px; height: 30px; background-color: #667eea; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">${pedido.cliente.charAt(0)}</div>
-                    <span class="cliente-nombre">${pedido.cliente}</span>
+                    <div class="cliente-avatar" style="width: 30px; height: 30px; background-color: #667eea; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">${escaparHTML(pedido.cliente.charAt(0))}</div>
+                    <span class="cliente-nombre">${escaparHTML(pedido.cliente)}</span>
                 </div>
             </td>
-            <td>${pedido.producto}</td>
+            <td>${escaparHTML(pedido.producto)}</td>
             <td>${pedido.cantidad}</td>
             <td>S/ ${parseFloat(pedido.precio).toFixed(2)}</td>
             <td><strong>S/ ${parseFloat(pedido.total).toFixed(2)}</strong></td>
-            <td><span class="estado ${estadoClass}">${pedido.estado.toUpperCase()}</span></td>
+            <td><span class="estado ${estadoClass}">${escaparHTML(pedido.estado).toUpperCase()}</span></td>
         `;
         tbody.appendChild(fila);
     });
