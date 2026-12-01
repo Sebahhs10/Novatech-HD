@@ -5,6 +5,598 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NovaTech - Acceso Administrativo</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  body.login-page {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.22), transparent 42%),
+      radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.25), transparent 45%),
+      linear-gradient(135deg, #040b18 0%, #09172e 52%, #050d1d 100%);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .login-shell {
+    width: 100%;
+    max-width: 1040px;
+    min-height: 620px;
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    border-radius: 28px;
+    overflow: hidden;
+    background: rgba(10, 22, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow:
+      0 40px 90px -20px rgba(0, 0, 0, 0.75),
+      0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    backdrop-filter: blur(22px);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ==================== PANEL IZQUIERDO (REALISTA + ANIMACIÓN TIPO GIF) ==================== */
+  .login-showcase {
+    position: relative;
+    padding: 36px 38px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 75% 28%, rgba(56, 189, 248, 0.18), transparent 48%),
+      radial-gradient(circle at 20% 82%, rgba(16, 185, 129, 0.14), transparent 44%),
+      linear-gradient(160deg, #07142b 0%, #0b1f3f 48%, #061226 100%);
+    color: #f8fafc;
+    overflow: hidden;
+  }
+
+  .login-showcase::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 85%);
+    pointer-events: none;
+  }
+
+  .showcase-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .showcase-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    box-shadow: 0 10px 24px rgba(14, 165, 233, 0.4), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  }
+
+  .showcase-top span {
+    display: flex;
+    flex-direction: column;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: #f1f5f9;
+  }
+
+  .showcase-top small {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: #7dd3fc;
+    margin-top: 2px;
+  }
+
+  .showcase-copy {
+    position: relative;
+    z-index: 2;
+    margin-top: 16px;
+  }
+
+  .showcase-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #bae6fd;
+    backdrop-filter: blur(8px);
+  }
+
+  .showcase-tag i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 10px #10b981;
+    animation: pulseLive 1.8s ease-in-out infinite;
+  }
+
+  .showcase-copy h2 {
+    margin: 14px 0 10px;
+    font-size: 36px;
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .showcase-copy h2 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #38bdf8 0%, #60a5fa 50%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .showcase-copy p {
+    margin: 0;
+    max-width: 390px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #94a3b8;
+  }
+
+  /* ==================== ESCENA ANIMADA TIPO GIF (LOGÍSTICA & CONTROL 3D) ==================== */
+  .animated-stage {
+    position: relative;
+    height: 255px;
+    margin: 12px 0 4px;
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 50% 55%, rgba(14, 165, 233, 0.16), transparent 65%),
+      linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(6, 15, 32, 0.85) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow:
+      0 20px 40px rgba(0, 0, 0, 0.45) inset,
+      0 12px 30px rgba(2, 6, 23, 0.45);
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  .animated-stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Animaciones continuas estilo GIF */
+  @keyframes pulseLive {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
+  }
+
+  @keyframes conveyorMove {
+    0% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -48; }
+  }
+
+  @keyframes boxTravel1 {
+    0%   { transform: translate(0px, 0px); opacity: 0; }
+    10%  { opacity: 1; }
+    45%  { transform: translate(118px, -59px); opacity: 1; }
+    85%  { transform: translate(236px, -118px); opacity: 1; }
+    100% { transform: translate(265px, -132px); opacity: 0; }
+  }
+
+  @keyframes boxTravel2 {
+    0%   { transform: translate(0px, 0px); opacity: 0; }
+    15%  { opacity: 1; }
+    55%  { transform: translate(118px, -59px); opacity: 1; }
+    90%  { transform: translate(225px, -112px); opacity: 1; }
+    100% { transform: translate(250px, -125px); opacity: 0; }
+  }
+
+  @keyframes laserScan {
+    0%, 100% { transform: translateY(0px); opacity: 0.35; }
+    50% { transform: translateY(24px); opacity: 0.95; }
+  }
+
+  @keyframes floatWidget {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+
+  @keyframes floatWidgetSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(6px); }
+  }
+
+  @keyframes barPulse1 { 0%,100% { height: 14px; y: 30px; } 50% { height: 26px; y: 18px; } }
+  @keyframes barPulse2 { 0%,100% { height: 22px; y: 22px; } 50% { height: 12px; y: 32px; } }
+  @keyframes barPulse3 { 0%,100% { height: 18px; y: 26px; } 50% { height: 30px; y: 14px; } }
+  @keyframes barPulse4 { 0%,100% { height: 28px; y: 16px; } 50% { height: 16px; y: 28px; } }
+
+  @keyframes dataPacket {
+    0% { offset-distance: 0%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { offset-distance: 100%; opacity: 0; }
+  }
+
+  .belt-dashes {
+    stroke-dasharray: 8 8;
+    animation: conveyorMove 1.4s linear infinite;
+  }
+
+  .iso-box-1 {
+    animation: boxTravel1 4.8s linear infinite;
+  }
+
+  .iso-box-2 {
+    animation: boxTravel2 4.8s linear infinite;
+    animation-delay: -2.4s;
+  }
+
+  .scanner-beam {
+    animation: laserScan 1.6s ease-in-out infinite;
+  }
+
+  .hud-card-left {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+    animation: floatWidget 4.2s ease-in-out infinite;
+  }
+
+  .hud-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45);
+  }
+
+  .hud-card-left strong {
+    display: block;
+    font-size: 12px;
+    color: #f8fafc;
+  }
+
+  .hud-card-left small {
+    display: block;
+    font-size: 10.5px;
+    color: #94a3b8;
+  }
+
+  .hud-card-right {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+    animation: floatWidgetSlow 4.8s ease-in-out infinite;
+    text-align: left;
+  }
+
+  .hud-card-right .hud-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #7dd3fc;
+    margin-bottom: 4px;
+  }
+
+  .hud-card-right .hud-title i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    animation: pulseLive 1.5s infinite;
+  }
+
+  .hud-card-right strong {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    display: block;
+    line-height: 1.1;
+  }
+
+  .hud-card-right small {
+    font-size: 10px;
+    color: #34d399;
+    font-weight: 600;
+  }
+
+  .showcase-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #64748b;
+    position: relative;
+    z-index: 2;
+    margin-top: 10px;
+  }
+
+  /* ==================== PANEL DERECHO (FORMULARIO REALISTA) ==================== */
+  .login-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    padding: 44px 42px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #0f172a;
+    position: relative;
+  }
+
+  .login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .login-brand .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+    box-shadow: 0 10px 22px rgba(29, 78, 216, 0.28);
+  }
+
+  .login-brand strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+  }
+
+  .login-brand span {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .login-heading .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #0284c7;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .login-heading h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+
+  .login-heading p {
+    margin: 0 0 24px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #64748b;
+  }
+
+  .login-form label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 7px;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    height: 48px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    margin-bottom: 18px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+
+  .input-wrap:focus-within {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14), 0 6px 14px rgba(14, 165, 233, 0.08);
+  }
+
+  .field-icon {
+    color: #64748b;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .input-wrap input {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    font-size: 14px;
+    font-family: inherit;
+    color: #0f172a;
+  }
+
+  .input-wrap input::placeholder {
+    color: #94a3b8;
+  }
+
+  .toggle-password {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .toggle-password:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+  }
+
+  .login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: -4px 0 20px;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+
+  .remember-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .remember-check input {
+    accent-color: #0284c7;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .demo-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  .login-button {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow:
+      0 12px 24px -6px rgba(29, 78, 216, 0.45),
+      0 1px 0 rgba(255, 255, 255, 0.25) inset;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  .login-button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 16px 28px -6px rgba(29, 78, 216, 0.55);
+  }
+
+  .login-button:active {
+    transform: translateY(0);
+  }
+
+  .login-error {
+    min-height: 20px;
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .login-footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .login-footer .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  }
+
+  @media (max-width: 900px) {
+    .login-shell {
+      grid-template-columns: 1fr;
+      max-width: 480px;
+    }
+    .login-showcase {
+      padding: 28px 24px 22px;
+    }
+    .animated-stage {
+      height: 200px;
+    }
+    .login-card {
+      padding: 32px 24px 28px;
+    }
+  }
+</style>
 </head>
 <body class="login-page">
 <main class="login-shell">
@@ -13,26 +605,123 @@
       <div class="showcase-mark">N</div>
       <span>NOVATECH <small>INVENTORY SYSTEM</small></span>
     </div>
+
     <div class="showcase-copy">
       <span class="showcase-tag"><i></i> CONTROL INTELIGENTE</span>
       <h2>Tu inventario,<br><em>bajo control.</em></h2>
       <p>Administra productos, supervisa existencias y mantén cada movimiento organizado desde un solo lugar.</p>
     </div>
-    <div class="inventory-visual" aria-hidden="true">
-      <div class="visual-glow"></div>
-      <div class="visual-card visual-card-back"><span>STOCK</span><strong>24/7</strong><small>MONITOREO</small></div>
-      <div class="warehouse">
-        <div class="warehouse-roof"></div>
-        <div class="warehouse-body">
-          <div class="shelf shelf-one"><b></b><b></b><b></b></div>
-          <div class="shelf shelf-two"><b></b><b></b><b></b></div>
-          <div class="warehouse-door"></div>
+
+    <!-- Escena animada continua estilo GIF: flujo logístico isométrico 3D -->
+    <div class="animated-stage" aria-hidden="true">
+      <svg viewBox="0 0 460 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f294a" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#071529" stop-opacity="0.2"/>
+          </linearGradient>
+          <linearGradient id="boxTop" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="boxLeft" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0369a1"/>
+            <stop offset="100%" stop-color="#0c4a6e"/>
+          </linearGradient>
+          <linearGradient id="boxRight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <linearGradient id="scannerGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#34d399" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#020617" flood-opacity="0.65"/>
+          </filter>
+        </defs>
+
+        <!-- Plataforma isométrica de fondo -->
+        <polygon points="230,36 420,130 230,224 40,130" fill="url(#floorGrad)" stroke="rgba(56,189,248,0.22)" stroke-width="1.2"/>
+
+        <!-- Cinta transportadora isométrica -->
+        <polygon points="75,196 340,64 368,78 103,210" fill="#0b223f" stroke="#1e4976" stroke-width="1.5" filter="url(#softShadow)"/>
+        <line x1="90" y1="202" x2="354" y2="70" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.45" class="belt-dashes"/>
+
+        <!-- Arco escáner inteligente -->
+        <g transform="translate(205, 86)">
+          <path d="M-24,38 L-24,-10 C-24,-16 -18,-20 -10,-20 L26,-20 C34,-20 40,-16 40,-10 L40,22" stroke="#64748b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <rect x="-4" y="-24" width="24" height="8" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+          <circle cx="8" cy="-20" r="2.2" fill="#34d399"/>
+          <!-- Haz láser animado -->
+          <rect x="-12" y="-12" width="40" height="10" fill="url(#scannerGlow)" class="scanner-beam"/>
+        </g>
+
+        <!-- Caja 1 animada en movimiento continuo -->
+        <g class="iso-box-1" filter="url(#softShadow)">
+          <g transform="translate(88, 178)">
+            <polygon points="0,-16 18,-25 36,-16 18,-7" fill="url(#boxTop)"/>
+            <polygon points="0,-16 18,-7 18,13 0,4" fill="url(#boxLeft)"/>
+            <polygon points="18,-7 36,-16 36,4 18,13" fill="url(#boxRight)"/>
+            <line x1="9" y1="-20" x2="27" y2="-11" stroke="#e0f2fe" stroke-width="1.5" stroke-opacity="0.7"/>
+          </g>
+        </g>
+
+        <!-- Caja 2 animada (desfase continuo tipo GIF) -->
+        <g class="iso-box-2" filter="url(#softShadow)">
+          <g transform="translate(88, 178)">
+            <polygon points="0,-16 18,-25 36,-16 18,-7" fill="#34d399"/>
+            <polygon points="0,-16 18,-7 18,13 0,4" fill="#059669"/>
+            <polygon points="18,-7 36,-16 36,4 18,13" fill="#10b981"/>
+            <line x1="9" y1="-20" x2="27" y2="-11" stroke="#ecfdf5" stroke-width="1.5" stroke-opacity="0.75"/>
+          </g>
+        </g>
+
+        <!-- Rack / Servidor de inventario izquierdo -->
+        <g transform="translate(82, 58)" filter="url(#softShadow)">
+          <rect x="0" y="0" width="54" height="68" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+          <rect x="7" y="9" width="40" height="10" rx="3" fill="#1e293b"/>
+          <circle cx="13" cy="14" r="2" fill="#34d399"/>
+          <rect x="20" y="13" width="20" height="2" rx="1" fill="#38bdf8" opacity="0.7"/>
+          <rect x="7" y="25" width="40" height="10" rx="3" fill="#1e293b"/>
+          <circle cx="13" cy="30" r="2" fill="#38bdf8"/>
+          <rect x="20" y="29" width="16" height="2" rx="1" fill="#64748b"/>
+          <rect x="7" y="41" width="40" height="10" rx="3" fill="#1e293b"/>
+          <circle cx="13" cy="46" r="2" fill="#34d399"/>
+          <rect x="20" y="45" width="22" height="2" rx="1" fill="#38bdf8" opacity="0.7"/>
+        </g>
+
+        <!-- Mini gráfico de telemetría animado (esquina inferior derecha) -->
+        <g transform="translate(335, 165)" filter="url(#softShadow)">
+          <rect x="0" y="0" width="96" height="54" rx="10" fill="rgba(15,23,42,0.85)" stroke="rgba(56,189,248,0.3)" stroke-width="1"/>
+          <rect x="14" y="30" width="10" height="14" rx="3" fill="#0ea5e9" style="animation: barPulse1 1.8s ease-in-out infinite"/>
+          <rect x="32" y="22" width="10" height="22" rx="3" fill="#38bdf8" style="animation: barPulse2 2.1s ease-in-out infinite"/>
+          <rect x="50" y="26" width="10" height="18" rx="3" fill="#34d399" style="animation: barPulse3 1.6s ease-in-out infinite"/>
+          <rect x="68" y="16" width="10" height="28" rx="3" fill="#60a5fa" style="animation: barPulse4 2.3s ease-in-out infinite"/>
+        </g>
+      </svg>
+
+      <!-- Tarjetas glassmórficas flotantes -->
+      <div class="hud-card-right">
+        <span class="hud-title"><i></i> STOCK EN VIVO</span>
+        <strong>24/7</strong>
+        <small>● Sincronizado</small>
+      </div>
+
+      <div class="hud-card-left">
+        <span class="hud-check">✓</span>
+        <div>
+          <strong>Inventario organizado</strong>
+          <small>Escaneo y control automático</small>
         </div>
       </div>
-      <div class="visual-card visual-card-front"><span class="visual-check">✓</span><div><strong>Inventario organizado</strong><small>Todo en un solo sistema</small></div></div>
-      <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
     </div>
-    <div class="showcase-bottom"><span>GESTIÓN · CONTROL · EFICIENCIA</span><span>v2.1.0</span></div>
+
+    <div class="showcase-bottom">
+      <span>GESTIÓN · CONTROL · EFICIENCIA</span>
+      <span>v2.1.0</span>
+    </div>
   </section>
 
   <section class="login-card">
@@ -40,21 +729,66 @@
       <div class="brand-icon">N</div>
       <div><strong>NovaTech</strong><span>Portal de gestión</span></div>
     </div>
+
     <div class="login-heading">
       <span class="eyebrow">BIENVENIDO DE NUEVO</span>
       <h1>Inicia sesión</h1>
-      <p>Ingresa tus credenciales para continuar al panel de inventario.</p>
+      <p>Ingresa tus credenciales para acceder al panel de inventario, pedidos e incidencias.</p>
     </div>
+
     <form id="loginForm" class="login-form">
       <label for="username">Usuario</label>
-      <div class="input-wrap"><span class="field-icon">⌁</span><input id="username" name="username" type="text" autocomplete="username" placeholder="Ingresa tu usuario" required></div>
+      <div class="input-wrap">
+        <span class="field-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <input id="username" name="username" type="text" autocomplete="username" placeholder="Ingresa tu usuario" required>
+      </div>
+
       <label for="password">Contraseña</label>
-      <div class="input-wrap"><span class="field-icon">▣</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required><button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar contraseña">👁️</button></div>
-      <button class="login-button" type="submit">Acceder al sistema <span>→</span></button>
+      <div class="input-wrap">
+        <span class="field-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required>
+        <button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar contraseña">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <div class="login-options">
+        <label class="remember-check">
+          <input type="checkbox" id="rememberSession" checked>
+          <span>Mantener sesión</span>
+        </label>
+        <span class="demo-pill">Demo: admin / 12345</span>
+      </div>
+
+      <button class="login-button" type="submit">
+        Acceder al sistema
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
-    <div class="login-footer"><span class="dot"></span> Conexión segura · NovaTech S.A.C.</div>
+
+    <div class="login-footer">
+      <span class="dot"></span> Conexión segura · NovaTech S.A.C.
+    </div>
   </section>
 </main>
+
+<script>
+  // Mostrar / ocultar contraseña
+  const toggleBtn = document.getElementById('togglePassword');
+  const passInput = document.getElementById('password');
+  if (toggleBtn && passInput) {
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = passInput.type === 'password';
+      passInput.type = isPassword ? 'text' : 'password';
+      toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+  }
+</script>
 <script src="script.js"></script>
 </body>
+</html>
