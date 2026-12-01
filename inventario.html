@@ -5,6 +5,283 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NovaTech - Inventario</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* DataTable: barra superior, ordenamiento y paginación */
+    .dt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .dt-length {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #475569;
+      font-weight: 500;
+    }
+    .dt-length select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .dt-sortable {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .dt-sortable:hover { background: rgba(255, 255, 255, 0.08); }
+    .dt-sort-ind {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 11px;
+      opacity: 0.55;
+    }
+    .dt-sortable.sort-asc .dt-sort-ind::after { content: "▲"; opacity: 1; color: #38bdf8; }
+    .dt-sortable.sort-desc .dt-sort-ind::after { content: "▼"; opacity: 1; color: #38bdf8; }
+    .dt-sortable:not(.sort-asc):not(.sort-desc) .dt-sort-ind::after { content: "⇅"; }
+
+    .dt-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .dt-info {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .dt-pagination {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dt-page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .dt-page-btn:hover:not(:disabled):not(.active) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .dt-page-btn.active {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    }
+    .dt-page-btn.dt-arrow { font-size: 17px; line-height: 1; }
+    .dt-page-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .dt-ellipsis { padding: 0 4px; color: #94a3b8; font-weight: 700; }
+
+    /* Movimientos: diseño en 2 columnas con selector visual e historial */
+    .movements-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .movement-panel, .history-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .mov-type-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mov-type-pill {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mov-type-pill[data-tipo="entrada"].active {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+    }
+    .mov-type-pill[data-tipo="salida"].active {
+      background: #fff7ed;
+      border-color: #f97316;
+      color: #c2410c;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.18);
+    }
+    .movement-form-enhanced {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .movement-form-enhanced .full-col { grid-column: 1 / -1; }
+    .movement-form-enhanced label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .movement-form-enhanced select,
+    .movement-form-enhanced input {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+    .mov-preview {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      font-size: 13px;
+    }
+    .mov-preview small { display: block; font-size: 11px; color: #64748b; }
+    .mov-preview strong { font-size: 15px; color: #0f172a; }
+    .mov-preview.is-entrada { border-color: #10b981; background: #f0fdf4; }
+    .mov-preview.is-salida { border-color: #f97316; background: #fff7ed; }
+    .mov-preview.is-error { border-color: #ef4444; background: #fef2f2; }
+    .mov-preview.is-error strong { color: #dc2626; }
+    .preview-arrow { font-size: 18px; font-weight: 700; color: #64748b; }
+    .preview-muted { color: #64748b; font-size: 12.5px; }
+    #movimientoSubmit.is-salida {
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .history-header h3 { margin: 0; font-size: 15px; color: #0f172a; }
+    .history-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .history-scroll {
+      max-height: 295px;
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .history-scroll table { margin: 0; font-size: 12.5px; }
+    .history-scroll thead th { position: sticky; top: 0; z-index: 1; }
+
+    /* Reportes mejorados */
+    .report-kpi {
+      position: relative;
+      overflow: hidden;
+      border-top: 3px solid #0ea5e9;
+    }
+    .report-kpi.kpi-green { border-top-color: #10b981; }
+    .report-kpi.kpi-orange { border-top-color: #f97316; }
+    .report-kpi.report-kpi-alert { border-top-color: #ef4444; }
+    .health-section {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .health-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0 12px;
+    }
+    .bar-seg { height: 100%; transition: width 0.35s ease; }
+    .bar-ok { background: #10b981; }
+    .bar-warn { background: #f59e0b; }
+    .bar-err { background: #ef4444; }
+    .health-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .health-legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .dot-ok { background: #10b981; }
+    .dot-warn { background: #f59e0b; }
+    .dot-err { background: #ef4444; }
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    .cat-chip strong { color: #0284c7; }
+
+    @media (max-width: 980px) {
+      .movements-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 <div class="app-shell">
@@ -64,57 +341,113 @@
         <span>•</span>
         <span><strong id="alertasInventario">0</strong> alertas requieren atención</span>
       </div>
-      <div class="inventory-filters">
-        <input type="search" id="buscadorInventario" placeholder="🔍 Buscar por SKU, producto o categoría...">
-        <select id="filtroCategoria">
-          <option value="todas">Todas las categorías</option>
-          <option>Laptops</option>
-          <option>Periféricos</option>
-          <option>Monitores</option>
-          <option>Componentes</option>
-          <option>Software</option>
-          <option>Almacenamiento</option>
-        </select>
-        <select id="filtroEstadoInventario">
-          <option value="todos">Todos los estados</option>
-          <option value="disponible">Disponible</option>
-          <option value="bajo">Stock bajo</option>
-          <option value="agotado">Agotado</option>
-        </select>
+      <div class="dt-toolbar">
+        <div class="inventory-filters" style="margin-bottom:0; flex:1;">
+          <input type="search" id="buscadorInventario" placeholder="🔍 Buscar por SKU, producto o categoría...">
+          <select id="filtroCategoria">
+            <option value="todas">Todas las categorías</option>
+            <option>Laptops</option>
+            <option>Periféricos</option>
+            <option>Monitores</option>
+            <option>Componentes</option>
+            <option>Software</option>
+            <option>Almacenamiento</option>
+          </select>
+          <select id="filtroEstadoInventario">
+            <option value="todos">Todos los estados</option>
+            <option value="disponible">Disponible</option>
+            <option value="bajo">Stock bajo</option>
+            <option value="agotado">Agotado</option>
+          </select>
+        </div>
+        <label class="dt-length">
+          Mostrar
+          <select id="selectFilasPorPagina">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+          por página
+        </label>
       </div>
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th>SKU</th>
-              <th>PRODUCTO</th>
-              <th>CATEGORÍA</th>
-              <th>STOCK</th>
-              <th>STOCK MÍNIMO</th>
-              <th>ESTADO</th>
+              <th class="dt-sortable" data-sort="sku" onclick="ordenarInventarioPor('sku')">SKU <span class="dt-sort-ind"></span></th>
+              <th class="dt-sortable" data-sort="nombre" onclick="ordenarInventarioPor('nombre')">PRODUCTO <span class="dt-sort-ind"></span></th>
+              <th class="dt-sortable" data-sort="categoria" onclick="ordenarInventarioPor('categoria')">CATEGORÍA <span class="dt-sort-ind"></span></th>
+              <th class="dt-sortable" data-sort="stock" onclick="ordenarInventarioPor('stock')">STOCK <span class="dt-sort-ind"></span></th>
+              <th class="dt-sortable" data-sort="stockMinimo" onclick="ordenarInventarioPor('stockMinimo')">STOCK MÍNIMO <span class="dt-sort-ind"></span></th>
+              <th class="dt-sortable" data-sort="estado" onclick="ordenarInventarioPor('estado')">ESTADO <span class="dt-sort-ind"></span></th>
               <th>ACCIONES</th>
             </tr>
           </thead>
           <tbody id="tabla-inventario"></tbody>
         </table>
       </div>
+      <div class="dt-footer">
+        <span id="dtInfoInventario" class="dt-info">Mostrando 0 de 0 productos</span>
+        <div id="dtPaginacionInventario" class="dt-pagination" aria-label="Paginación de inventario"></div>
+      </div>
     </section>
 
     <section class="content-card">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">MOVIMIENTOS</p>
+          <p class="eyebrow">MOVIMIENTOS DE ALMACÉN</p>
           <h2>Registrar entrada o salida</h2>
         </div>
       </div>
-      <form id="formMovimiento" class="inventory-form movement-form">
-        <label>Producto<select id="movimientoSku" required><option value="">Seleccionar producto...</option></select></label>
-        <label>Tipo de movimiento<select id="tipoMovimiento"><option value="entrada">Entrada</option><option value="salida">Salida</option></select></label>
-        <label>Cantidad<input id="movimientoCantidad" type="number" min="1" step="1" required placeholder="Ej. 5"></label>
-        <label>Motivo<input id="movimientoMotivo" maxlength="120" placeholder="Compra, venta, ajuste..."></label>
-        <div class="form-actions"><button class="btn-actualizar" id="movimientoSubmit" type="submit">Registrar entrada</button></div>
-      </form>
-      <p class="help-text">Las salidas no pueden superar el stock disponible. Cada movimiento actualiza el stock y se guardará en la base de datos.</p>
+      <div class="movements-grid">
+        <div class="movement-panel">
+          <div class="mov-type-pills" role="group" aria-label="Tipo de movimiento">
+            <button type="button" class="mov-type-pill active" data-tipo="entrada" onclick="sincronizarTipoMovimientoUI('entrada')">📥 Entrada de stock</button>
+            <button type="button" class="mov-type-pill" data-tipo="salida" onclick="sincronizarTipoMovimientoUI('salida')">📤 Salida de stock</button>
+          </div>
+          <form id="formMovimiento" class="movement-form-enhanced">
+            <select id="tipoMovimiento" hidden><option value="entrada">Entrada</option><option value="salida">Salida</option></select>
+            <label class="full-col">Producto
+              <select id="movimientoSku" required><option value="">Seleccionar producto...</option></select>
+            </label>
+            <label>Cantidad
+              <input id="movimientoCantidad" type="number" min="1" step="1" required placeholder="Ej. 5">
+            </label>
+            <label>Motivo
+              <input id="movimientoMotivo" maxlength="120" placeholder="Compra, venta, ajuste...">
+            </label>
+            <div id="movimientoPreview" class="mov-preview">
+              <span class="preview-muted">Selecciona un producto para ver su stock actual y la proyección del movimiento.</span>
+            </div>
+            <div class="full-col">
+              <button class="btn-actualizar" style="width:100%;" id="movimientoSubmit" type="submit">📥 Registrar entrada</button>
+            </div>
+          </form>
+          <p class="help-text" style="margin-top:10px;margin-bottom:0;">Las salidas no pueden superar el stock disponible. Cada movimiento actualiza el stock en la base de datos.</p>
+        </div>
+
+        <div class="history-panel">
+          <div class="history-header">
+            <h3>Historial reciente de movimientos</h3>
+            <span class="history-badge">Tiempo real</span>
+          </div>
+          <div class="history-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>FECHA</th>
+                  <th>SKU</th>
+                  <th>PRODUCTO</th>
+                  <th>TIPO</th>
+                  <th>CANT.</th>
+                  <th>MOTIVO</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-movimientos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="content-card reports-card" id="reportesInventario">
@@ -126,10 +459,20 @@
         <button class="btn-actualizar" type="button" onclick="exportarReporteInventario()">⬇ Exportar reporte CSV</button>
       </div>
       <div class="report-kpis">
-        <article class="report-kpi"><span>Valor de unidades*</span><strong id="reporteUnidades">0</strong><small>Unidades físicas en stock</small></article>
-        <article class="report-kpi"><span>Entradas registradas</span><strong id="reporteEntradas">0</strong><small id="reporteCantidadEntradas">0 unidades ingresadas</small></article>
-        <article class="report-kpi"><span>Salidas registradas</span><strong id="reporteSalidas">0</strong><small id="reporteCantidadSalidas">0 unidades retiradas</small></article>
-        <article class="report-kpi report-kpi-alert"><span>Productos por reponer</span><strong id="reporteReposicion">0</strong><small>Stock bajo o agotado</small></article>
+        <article class="report-kpi"><span>📦 Unidades totales</span><strong id="reporteUnidades">0</strong><small>Unidades físicas en stock</small></article>
+        <article class="report-kpi kpi-green"><span>📥 Entradas registradas</span><strong id="reporteEntradas">0</strong><small id="reporteCantidadEntradas">0 unidades ingresadas</small></article>
+        <article class="report-kpi kpi-orange"><span>📤 Salidas registradas</span><strong id="reporteSalidas">0</strong><small id="reporteCantidadSalidas">0 unidades retiradas</small></article>
+        <article class="report-kpi report-kpi-alert"><span>⚠️ Productos por reponer</span><strong id="reporteReposicion">0</strong><small>Stock bajo o agotado</small></article>
+      </div>
+      <div class="health-section">
+        <strong style="font-size:13.5px;color:#0f172a;">Salud del catálogo y distribución por categoría</strong>
+        <div class="health-bar" aria-label="Distribución de estado del inventario">
+          <div id="barraDisponibles" class="bar-seg bar-ok" style="width:0%"></div>
+          <div id="barraStockBajo" class="bar-seg bar-warn" style="width:0%"></div>
+          <div id="barraAgotados" class="bar-seg bar-err" style="width:0%"></div>
+        </div>
+        <div id="leyendaSalud" class="health-legend"></div>
+        <div id="resumenCategorias" class="cat-chips"></div>
       </div>
     </section>
 
@@ -220,6 +563,6 @@
 
 <div id="toastContainer" class="toast-container"></div>
 
-<script src="script.js?v=2"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>
